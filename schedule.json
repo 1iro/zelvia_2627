@@ -396,7 +396,10 @@
   "time": "21:15",
   "opp": "スヴァイリエンFC（カンボジア）",
   "stadium": "モロドクテコナショナルスタジアム",
-  "logo": "https://www.zelvia.co.jp/wp-content/uploads/2026/09/01.png"
+  "logo": "https://www.zelvia.co.jp/wp-content/uploads/2026/09/01.png",
+  "played": true,
+  "scoreZelvia": 0,
+  "scoreOpp": 2
  },
  {
   "comp": "J1",
