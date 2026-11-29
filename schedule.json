@@ -412,7 +412,10 @@
   "time": "16:00",
   "opp": "東京ヴェルディ",
   "logo": "team_tokyov.png",
-  "stadium": "町田GIONスタジアム"
+  "stadium": "町田GIONスタジアム",
+  "played": true,
+  "scoreZelvia": 4,
+  "scoreOpp": 1
  },
  {
   "comp": "ACL2",
