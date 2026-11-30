@@ -20,6 +20,8 @@ played / scoreZelvia / scoreOpp を書き込む。
 - 【手動追記データの保護ルール】J1/YBC は毎回公式サイトから作り直すが、
   公式サイトに存在しない情報は消さずに引き継ぐ:
     * PK戦のスコア (pkZelvia / pkOpp)
+    * 確定済みのキックオフ時刻・会場（Jリーグ発表が先でクラブ公式がまだ「未定」の場合。
+      同じ試合で日付が変わっていないときだけ引き継ぐ）
     * 公式サイト未掲載の試合そのもの（例: 日付だけ決まったルヴァン準々決勝）
   新しい手動追記項目を増やすときは、必ずここの引き継ぎ処理も合わせて対応すること。
 
@@ -502,6 +504,27 @@ def main():
             carried_pk += 1
     if carried_pk:
         print(f"[DEBUG] 既存データからPK戦スコアを{carried_pk}件引き継ぎました", file=sys.stderr)
+
+    # Jリーグ側の発表がクラブ公式サイトより早い場合、手動で入れた確定時刻・会場が
+    # 次の自動更新で「未定」に戻ってしまう。同じ試合（大会・節が同じ）で日付も同じなら、
+    # クラブ公式が「未定」の間は既存の確定値を引き継ぐ。日付が変わった場合は引き継がない。
+    confirmed_lookup = {
+        (e["comp"], e["round"]): e
+        for e in existing
+        if e.get("comp") in ("J1", "YBC")
+    }
+    carried_time = 0
+    for e in new_entries:
+        old = confirmed_lookup.get((e["comp"], e["round"]))
+        if not old or old.get("sort") != e.get("sort"):
+            continue
+        if e.get("time") == "未定" and re.match(r"^\d{1,2}:\d{2}$", str(old.get("time", ""))):
+            e["time"] = old["time"]
+            carried_time += 1
+        if e.get("stadium") == "未定" and old.get("stadium") and old["stadium"] != "未定":
+            e["stadium"] = old["stadium"]
+    if carried_time:
+        print(f"[DEBUG] 既存データから確定済みキックオフ時刻を{carried_time}件引き継ぎました", file=sys.stderr)
 
     # 公式サイトにまだ載っていない試合（例: ルヴァン準々決勝のように
     # 「日付だけ先に決まっている」試合）を手動で追加した場合、
