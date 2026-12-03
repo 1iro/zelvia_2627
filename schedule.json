@@ -428,7 +428,10 @@
   "time": "19:00",
   "opp": "タンピネス・ローバースFC（シンガポール）",
   "stadium": "町田GIONスタジアム",
-  "logo": "https://www.zelvia.co.jp/wp-content/uploads/2026/09/03.png"
+  "logo": "https://www.zelvia.co.jp/wp-content/uploads/2026/09/03.png",
+  "played": true,
+  "scoreZelvia": 2,
+  "scoreOpp": 1
  },
  {
   "comp": "J1",
