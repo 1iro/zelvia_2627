@@ -444,7 +444,10 @@
   "time": "16:00",
   "opp": "ファジアーノ岡山",
   "logo": "team_okayama_v2.png",
-  "stadium": "町田GIONスタジアム"
+  "stadium": "町田GIONスタジアム",
+  "played": true,
+  "scoreZelvia": 1,
+  "scoreOpp": 1
  },
  {
   "comp": "EMP",
