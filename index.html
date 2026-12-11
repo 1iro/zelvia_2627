@@ -305,7 +305,8 @@
 
   /* ===== Next match highlight ===== */
   .card.next{
-    box-shadow:0 1px 2px rgba(16,24,40,.06), 0 14px 28px -6px rgba(20,30,60,.28), 0 0 0 1.5px var(--gold);
+    /* 金の枠線はなし。影は横に広げず真下に落として、スマホ幅でも画面の端で切れないようにする */
+    box-shadow:0 2px 4px rgba(16,24,40,.08), 0 28px 30px -16px rgba(14,35,84,.55), 0 12px 14px -8px rgba(14,35,84,.28);
     transform:translateY(-4px);
     position:relative;
     z-index:2;
