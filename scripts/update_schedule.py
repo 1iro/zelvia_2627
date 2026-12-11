@@ -20,6 +20,9 @@ played / scoreZelvia / scoreOpp を書き込む。
 - 【手動追記データの保護ルール】J1/YBC は毎回公式サイトから作り直すが、
   公式サイトに存在しない情報は消さずに引き継ぐ:
     * PK戦のスコア (pkZelvia / pkOpp)
+    * "manual": true が付いた試合の日付・時刻・会場・注記（クラブ公式が更新される前に、
+      Jリーグ発表や公式フライヤーで手動確定したもの）。クラブ公式のキックオフ時刻が
+      確定した時点で公式側を優先し、manual の印は外れる
     * 確定済みのキックオフ時刻・会場（Jリーグ発表が先でクラブ公式がまだ「未定」の場合。
       同じ試合で日付が変わっていないときだけ引き継ぐ）
     * 公式サイト未掲載の試合そのもの（例: 日付だけ決まったルヴァン準々決勝）
@@ -504,6 +507,34 @@ def main():
             carried_pk += 1
     if carried_pk:
         print(f"[DEBUG] 既存データからPK戦スコアを{carried_pk}件引き継ぎました", file=sys.stderr)
+
+    # "manual": true の試合は、クラブ公式がまだキックオフ時刻を確定していない間
+    # （「未定」や「or」表記の間）は、手動で入れた日付・時刻・会場・注記を優先する。
+    # 対戦相手・ロゴ・HOME/AWAY はクラブ公式の値を使う。
+    # クラブ公式に確定時刻が出たら公式を採用し、manual の印は外れる。
+    MANUAL_FIELDS = ("date", "sort", "day", "dayLabel", "time", "stadium", "note", "dateTbd")
+    manual_lookup = {
+        (e["comp"], e["round"]): e
+        for e in existing
+        if e.get("comp") in ("J1", "YBC") and e.get("manual")
+    }
+    kept_manual = 0
+    for e in new_entries:
+        old = manual_lookup.get((e["comp"], e["round"]))
+        if not old:
+            continue
+        official_confirmed = bool(re.match(r"^\d{1,2}:\d{2}$", str(e.get("time", ""))))
+        if official_confirmed:
+            continue   # クラブ公式が確定 → 公式を採用（manual は付けない）
+        for f in MANUAL_FIELDS:
+            if f in old:
+                e[f] = old[f]
+            else:
+                e.pop(f, None)
+        e["manual"] = True
+        kept_manual += 1
+    if kept_manual:
+        print(f"[DEBUG] 手動確定（manual）の日程を{kept_manual}件保持しました", file=sys.stderr)
 
     # Jリーグ側の発表がクラブ公式サイトより早い場合、手動で入れた確定時刻・会場が
     # 次の自動更新で「未定」に戻ってしまう。同じ試合（大会・節が同じ）で日付も同じなら、
