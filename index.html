@@ -45,10 +45,19 @@
   /* ===== App bar ===== */
   .appbar{
     position:sticky; top:0; z-index:50;
-    background:linear-gradient(135deg,var(--navy) 0%, var(--navy-2) 100%);
+    /* 単色の background-color も指定：iOS Safari は画面上端の固定ヘッダーの単色を見て
+       ステータスバー周りの色を決めるため（グラデーションだけだと拾われない） */
+    background-color:var(--navy);
+    background-image:linear-gradient(135deg,var(--navy) 0%, var(--navy-2) 100%);
     color:#fff;
     box-shadow:var(--elev2);
-    padding:calc(18px + env(safe-area-inset-top)) 20px 16px;
+    padding:18px 20px 16px;
+  }
+  /* ホーム画面に追加して開いたとき（アプリ表示）だけ、時計・電波表示の裏まで紺色を伸ばす。
+     Xなどのアプリ内ブラウザは画面上端を自前のバーで隠しているのにセーフエリア分の余白を
+     報告してくるため、通常のブラウザ表示ではこの余白を足さない（上部が間延びするのを防ぐ） */
+  @media (display-mode: standalone){
+    .appbar{padding-top:calc(18px + env(safe-area-inset-top));}
   }
   .appbar-row{display:flex; align-items:center; gap:14px;}
   .appbar-title small{
@@ -60,7 +69,12 @@
     line-height:1.3;
   }
   @media (max-width:480px){
-    .appbar-title h1{font-size:16px;}
+    .appbar{padding:12px 16px 12px;}
+    .appbar-title small{font-size:11px;}
+    .appbar-title h1{font-size:16px; line-height:1.25;}
+  }
+  @media (max-width:480px) and (display-mode: standalone){
+    .appbar{padding-top:calc(12px + env(safe-area-inset-top));}
   }
 
   /* ===== Tabs (competition filter) ===== */
@@ -79,6 +93,10 @@
   }
   .tab:active{transform:scale(.96);}
   .tab.active{background:var(--gold); color:var(--navy); border-color:var(--gold);}
+  @media (max-width:480px){
+    .tabs{margin-top:10px;}
+    .tab{padding:7px 14px;}
+  }
 
   /* ===== Controls bar (column toggle) ===== */
   .controls{
