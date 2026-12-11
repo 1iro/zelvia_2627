@@ -479,12 +479,13 @@ function parseMatchEnd(m){
 // キックオフ時刻が分かっていて、かつ既に「終了目安（KO+2時間）」を過ぎているか、
 // あるいは日付ベースで見て明らかに過去の試合であればtrue
 function isMatchConcluded(m, now){
+  if(m.dateTbd && !m.played) return false;   // 日付未定の試合は終わった扱いにしない
   const end = parseMatchEnd(m);
   if(end) return now >= end;
   return m.sort < TODAY;
 }
 function pickNextMatch(now){
-  return matches.find(m => !isMatchConcluded(m, now)) || null;
+  return matches.find(m => !m.dateTbd && !isMatchConcluded(m, now)) || null;   // 日付未定の試合は「次の試合」にしない
 }
 function fmtHMS(ms){
   const total = Math.max(0, Math.floor(ms/1000));
@@ -660,7 +661,7 @@ async function loadWeather(){
   for(const m of matches){
     const c = STADIUM_COORDS[m.stadium];
     const h = wxHour(m);
-    if(!c || h === null || !/^\d{4}-\d{2}-\d{2}$/.test(m.sort)) continue;
+    if(!c || h === null || m.dateTbd || !/^\d{4}-\d{2}-\d{2}$/.test(m.sort)) continue;
     const past = !!(m.played || isMatchConcluded(m, now));
     if(!past && (m.sort < today || m.sort > limit)) continue;   // 7日より先の予報は出さない
     // 終わった試合は保存済みならそれを使う（過去の天気は変わらないため）
@@ -800,7 +801,7 @@ function cardHTML(m){
       ${scoreBox}
     </div>
     <div class="card-bottom">
-      <div class="date-badge">${m.date}<span class="day-pill ${dayClass}">${m.dayLabel}</span></div>
+      <div class="date-badge">${m.date}${m.dayLabel ? `<span class="day-pill ${dayClass}">${m.dayLabel}</span>` : ''}</div>
       <div class="time-txt">${concluded ? '試合終了' : (m.time + (m.time!=="未定"?" KO":""))}</div>
       <div class="stadium-txt">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
@@ -826,9 +827,9 @@ function render(){
   });
   let html = '';
   if(currentComp === 'ACL2'){
-    html += `<div class="acl-banner"><b>AFCチャンピオンズリーグ2 2026/27 グループG</b><br>
-      町田は上海申花（中国）、スヴァイリエンFC（カンボジア）、タンピネス・ローバースFC（シンガポール）と対戦。
-      第1日〜第6日、全日程確定済みです。</div>`;
+    html += `<div class="acl-banner"><b>AFCチャンピオンズリーグ2 2026/27</b><br>
+      グループG（上海申花・スヴァイリエンFC・タンピネス・ローバースFC）の全6試合が終了。
+      ノックアウトステージの対戦相手は12/17の抽選で決まります（準々決勝以降は勝ち上がった場合の日程）。</div>`;
   }
   html += list.map(cardHTML).join('');
   grid.innerHTML = html;
