@@ -77,6 +77,18 @@ DOW_CLASS = {
     "土": "sat", "日": "sun",
 }
 
+# 2026/27シーズン期間中の国民の祝日・休日（曜日表示に「・祝」を付けるため）
+JP_HOLIDAYS = {
+    "2026-09-21", "2026-09-22", "2026-09-23", "2026-10-12", "2026-11-03", "2026-11-23",
+    "2027-01-01", "2027-01-11", "2027-02-11", "2027-02-23", "2027-03-21", "2027-03-22",
+    "2027-04-29", "2027-05-03", "2027-05-04", "2027-05-05",
+}
+
+
+def dow_label(dow: str, iso_date: str) -> str:
+    return f"{dow}・祝" if iso_date in JP_HOLIDAYS else dow
+
+
 MONTH_TO_SEASON_YEAR = {
     # 2026/27シーズン: 8月開幕、翌年6月終了という想定でシーズンをまたぐ年を判定
     8: 2026, 9: 2026, 10: 2026, 11: 2026, 12: 2026,
@@ -168,7 +180,8 @@ def extract_round_date_blocks(plain_text: str):
         r"【(?P<round>[^】]+)】\s*"
         r"(?P<m1>\d{1,2})月(?P<d1>\d{1,2})日（(?P<dow1>[月火水木金土日])）"
         r"(?:or\s*(?P<m2>\d{1,2})月(?P<d2>\d{1,2})日（(?P<dow2>[月火水木金土日])）)?"
-        r"\s*(?P<time>未定|\d{1,2}:\d{2})[〜~]"
+        # 時刻は「19:00」「未定」に加えて「14:00 or 16:00」のような候補2つの表記にも対応
+        r"\s*(?P<time>未定|\d{1,2}:\d{2}(?:\s*or\s*\d{1,2}:\d{2})?)\s*[〜~]"
     )
     return list(pattern.finditer(plain_text))
 
@@ -222,18 +235,49 @@ def parse_section(comp_key, section_html):
     img_blocks = extract_team_logo_images(section_html)
 
     n = len(round_blocks)
-    if n == 0 or len(img_blocks) < n:
+    if n == 0 or not img_blocks:
         return []
 
-    entries = []
-    for i in range(n):
-        d = round_blocks[i].groupdict()
-        img = img_blocks[i]
+    # 「節・日付」と「チーム画像」を出現順の番号で組み合わせると、どこか1試合の
+    # 読み取りに失敗しただけで以降がすべて1つずつずれてしまう
+    # （例: 第36節の時刻「14:00 or 16:00」が読めず、第37節に岡山が入った）。
+    # そこで各「【第◯節】」の生HTML上の位置を探し、その節から次の節までの間にある
+    # 最初のチーム画像だけをその試合の画像として使う。読み取れない節は飛ばす
+    # （飛ばした試合は既存データ側の保持ルールで残る）。
+    round_pos = []
+    search_from = 0
+    for rb in round_blocks:
+        label = "【" + rb.group("round") + "】"
+        pos = section_html.find(label, search_from)
+        if pos == -1:
+            round_pos = None
+            break
+        round_pos.append(pos)
+        search_from = pos + len(label)
+    if round_pos is None:
+        # 位置が特定できない場合は、件数が完全に一致するときだけ従来の順番方式を使う
+        if len(img_blocks) != n:
+            print(f"[DEBUG] {comp_key}: 節({n})と画像({len(img_blocks)})の対応が取れないためパースを中止", file=sys.stderr)
+            return []
+        pairs = [(i, img_blocks[i], img_blocks[i + 1]["pos"] if i + 1 < n else len(section_html)) for i in range(n)]
+    else:
+        pairs = []
+        for i in range(n):
+            start = round_pos[i]
+            end = round_pos[i + 1] if i + 1 < n else len(section_html)
+            img = next((im for im in img_blocks if start < im["pos"] < end), None)
+            if img is None:
+                print(f"[DEBUG] {comp_key}: {round_blocks[i].group('round')} の対戦相手画像が見つからないため飛ばします", file=sys.stderr)
+                continue
+            pairs.append((i, img, end))
 
-        # このimgタグから次のimgタグ（無ければセクション末尾）までを、
+    entries = []
+    for i, img, window_end in pairs:
+        d = round_blocks[i].groupdict()
+
+        # このimgタグから次の節（無ければセクション末尾）までを、
         # この1試合だけの「持ち場」として切り出す
         window_start = img["pos"]
-        window_end = img_blocks[i + 1]["pos"] if i + 1 < len(img_blocks) else len(section_html)
         window_html = section_html[window_start:window_end]
         window_plain = strip_tags(window_html)
 
@@ -247,14 +291,16 @@ def parse_section(comp_key, section_html):
         sort_date = f"{year1:04d}-{month1:02d}-{day1:02d}"
 
         if d["m2"]:
-            date_disp = f"{month1:02d}.{day1:02d} or {int(d['m2']):02d}.{int(d['d2']):02d}"
-            day_label = f"{d['dow1']}/{d['dow2']}"
+            month2, day2 = int(d["m2"]), int(d["d2"])
+            sort_date2 = f"{MONTH_TO_SEASON_YEAR.get(month2, 2026):04d}-{month2:02d}-{day2:02d}"
+            date_disp = f"{month1:02d}.{day1:02d} or {month2:02d}.{day2:02d}"
+            day_label = f"{dow_label(d['dow1'], sort_date)}/{dow_label(d['dow2'], sort_date2)}"
         else:
             date_disp = f"{month1:02d}.{day1:02d}"
-            day_label = d["dow1"]
+            day_label = dow_label(d["dow1"], sort_date)
 
         day_class = DOW_CLASS.get(d["dow1"], "wk")
-        time_disp = d["time"]
+        time_disp = re.sub(r"\s*or\s*", " or ", d["time"])
 
         opp_name = z2h(img["alt"]).strip()
         opp_name = re.split(r"\s*[○◯●△]\s*\d", opp_name)[0].strip()
@@ -535,6 +581,15 @@ def main():
         kept_manual += 1
     if kept_manual:
         print(f"[DEBUG] 手動確定（manual）の日程を{kept_manual}件保持しました", file=sys.stderr)
+
+    # "keepNote": true の注記（例: ACL Two決勝進出時の日程変更）は、クラブ公式に
+    # 確定時刻が出たあとも消さずに引き継ぐ（同じ試合で日付が変わっていない場合）
+    for e in new_entries:
+        old = next((o for o in existing if o.get("comp") == e["comp"] and o.get("round") == e["round"]
+                    and o.get("keepNote") and o.get("note")), None)
+        if old and old.get("sort") == e.get("sort") and not e.get("note"):
+            e["note"] = old["note"]
+            e["keepNote"] = True
 
     # Jリーグ側の発表がクラブ公式サイトより早い場合、手動で入れた確定時刻・会場が
     # 次の自動更新で「未定」に戻ってしまう。同じ試合（大会・節が同じ）で日付も同じなら、
