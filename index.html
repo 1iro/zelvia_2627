@@ -221,7 +221,8 @@
 
   /* ===== 大会別の左ラインカラー（J1以外はH/Aに関わらずこちらを優先） ===== */
   .card[data-comp="ACL2"]{border-left-color:#16A2F1;}
-  .card[data-comp="EMP"]{border-left-color:#191919;}
+  .card[data-comp="J1"]{border-left-color:var(--navy);}   /* リーグ戦はHOME/AWAYとも紺 */
+  .card[data-comp="EMP"]{border-left-color:var(--gold);}  /* 天皇杯はHOME/AWAY/未定とも金 */
   .card[data-comp="YBC"]{border-left-color:#E00014;}
   .ripple{
     position:absolute; border-radius:50%; transform:scale(0);
