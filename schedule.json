@@ -898,11 +898,10 @@
   "date": "05.23",
   "day": "sun",
   "dayLabel": "日",
-  "time": "14:00 or 16:00",
+  "time": "14:00",
   "opp": "ファジアーノ岡山",
   "logo": "team_okayama_v2.png",
-  "stadium": "JFE晴れの国スタジアム",
-  "manual": true
+  "stadium": "JFE晴れの国スタジアム"
  },
  {
   "comp": "J1",
