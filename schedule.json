@@ -492,7 +492,10 @@
   "time": "19:00",
   "opp": "鹿島アントラーズ",
   "logo": "team_antlers.png",
-  "stadium": "メルカリスタジアム"
+  "stadium": "メルスタ",
+  "played": true,
+  "scoreZelvia": 0,
+  "scoreOpp": 1
  },
  {
   "comp": "J1",
