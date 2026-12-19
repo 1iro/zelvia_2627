@@ -508,7 +508,10 @@
   "time": "16:00",
   "opp": "ガンバ大阪",
   "logo": "team_gamba.png",
-  "stadium": "パナソニック スタジアム 吹田"
+  "stadium": "パナスタ",
+  "played": true,
+  "scoreZelvia": 0,
+  "scoreOpp": 1
  },
  {
   "comp": "EMP",
