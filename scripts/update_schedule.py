@@ -21,8 +21,8 @@ played / scoreZelvia / scoreOpp を書き込む。
   公式サイトに存在しない情報は消さずに引き継ぐ:
     * PK戦のスコア (pkZelvia / pkOpp)
     * "manual": true が付いた試合の日付・時刻・会場・注記（クラブ公式が更新される前に、
-      Jリーグ発表や公式フライヤーで手動確定したもの）。クラブ公式のキックオフ時刻が
-      確定した時点で公式側を優先し、manual の印は外れる
+      Jリーグ発表や公式フライヤーで手動確定したもの）。クラブ公式で日付・キックオフ時刻とも
+      1つに確定した時点で公式側を優先し、manual の印は外れる
     * 確定済みのキックオフ時刻・会場（Jリーグ発表が先でクラブ公式がまだ「未定」の場合。
       同じ試合で日付が変わっていないときだけ引き継ぐ）
     * 公式サイト未掲載の試合そのもの（例: 日付だけ決まったルヴァン準々決勝）
@@ -569,7 +569,10 @@ def main():
         old = manual_lookup.get((e["comp"], e["round"]))
         if not old:
             continue
-        official_confirmed = bool(re.match(r"^\d{1,2}:\d{2}$", str(e.get("time", ""))))
+        # クラブ公式が「日付も時刻も1つに確定」しているときだけ公式を採用する。
+        # 時刻だけ先に出て日付が「or」のまま、という段階では手動の確定内容を優先する
+        official_confirmed = (bool(re.match(r"^\d{1,2}:\d{2}$", str(e.get("time", ""))))
+                              and " or " not in str(e.get("date", "")))
         if official_confirmed:
             continue   # クラブ公式が確定 → 公式を採用（manual は付けない）
         for f in MANUAL_FIELDS:
