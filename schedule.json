@@ -524,35 +524,10 @@
   "time": "18:30",
   "opp": "柏レイソル",
   "logo": "team_reysol.png",
-  "stadium": "町田GIONスタジアム"
- },
- {
-  "opp": "未定",
-  "logoText": "未定",
-  "home": null,
-  "stadium": "埼玉スタジアム2002",
-  "time": "13:10",
-  "comp": "EMP",
-  "round": "準決勝",
-  "sort": "2026-12-27",
-  "date": "12.27",
-  "dayLabel": "日",
-  "day": "sun",
-  "note": "準々決勝に勝った場合"
- },
- {
-  "opp": "未定",
-  "logoText": "未定",
-  "home": null,
-  "stadium": "MUFGスタジアム",
-  "time": "13:45",
-  "comp": "EMP",
-  "round": "決勝",
-  "sort": "2027-01-01",
-  "date": "01.01",
-  "dayLabel": "金・祝",
-  "day": "wk",
-  "note": "準決勝に勝った場合"
+  "stadium": "町田GIONスタジアム",
+  "played": true,
+  "scoreZelvia": 1,
+  "scoreOpp": 4
  },
  {
   "opp": "プノンペン・クラウン（カンボジア）",
